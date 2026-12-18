@@ -87,12 +87,12 @@ Every response is attached to its step in the Cucumber reports.
 Steps: `mvn verify` (tests + cucumber report), `mvn allure:report` (also when tests fail), then publish results.
 
 - **Tests tab:** JUnit XML from `target/cucumber-reports/*.xml`.
-- **Artifacts:** `allure-report`, `allure-results`, `cucumber-html-report`.
+- **Artifacts:** `allure-report-single-file`, `allure-report`, `allure-results`, `cucumber-html-report`.
 - **Tag filter:** the `tags` runtime parameter (default `not @ignore`), e.g. `@smoke` when queuing a run.
 
 Setup: Pipelines → New pipeline → Existing Azure Pipelines YAML file → `/azure-pipelines.yml`.
 
-View the Allure report by serving the downloaded `allure-report` artifact over HTTP (it will not render from `file://`), for example `python3 -m http.server` inside that folder.
+To view the Allure report: open the run → *published* artifacts link → download `allure-report-single-file` → open its `index.html` in a browser. It is one self-contained file. The multi-file `allure-report` artifact only renders when served over HTTP, for example `python3 -m http.server` inside that folder.
 
 ## Adding a test
 

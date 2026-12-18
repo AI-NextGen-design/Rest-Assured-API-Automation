@@ -48,6 +48,13 @@ steps:
     displayName: Generate Allure report
     condition: succeededOrFailed()
 
+  # Same report as one self-contained index.html that opens with a double-click after download.
+  # Uses the Allure CLI that allure:report downloaded into .allure/.
+  - script: |
+      .allure/allure-2.29.0/bin/allure generate --single-file --clean target/allure-results -o target/allure-report-single
+    displayName: Generate single-file Allure report
+    condition: succeededOrFailed()
+
   - task: PublishTestResults@2
     displayName: Publish test results
     condition: succeededOrFailed()
@@ -63,6 +70,13 @@ steps:
     inputs:
       targetPath: target/site/allure-maven-plugin
       artifact: allure-report
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish Allure single-file report
+    condition: succeededOrFailed()
+    inputs:
+      targetPath: target/allure-report-single
+      artifact: allure-report-single-file
 
   - task: PublishPipelineArtifact@1
     displayName: Publish Allure raw results
