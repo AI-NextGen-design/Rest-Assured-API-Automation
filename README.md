@@ -87,7 +87,6 @@ Every response is attached to its step in the Cucumber reports.
 Steps: `mvn verify` (tests + cucumber report), `mvn allure:report` (also when tests fail), then publish results.
 
 - **Tests tab:** JUnit XML from `target/cucumber-reports/*.xml`.
-- **Allure Report tab:** needs the Allure Report extension from the Visual Studio Marketplace installed in your organization (Organization settings → Extensions). Without it the `PublishAllureReport@1` step fails; delete that step to rely on the artifacts only.
 - **Artifacts:** `allure-report`, `allure-results`, `cucumber-html-report`.
 - **Tag filter:** the `tags` runtime parameter (default `not @ignore`), e.g. `@smoke` when queuing a run.
 
