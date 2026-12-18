@@ -48,6 +48,16 @@ steps:
     displayName: Generate Allure report
     condition: succeededOrFailed()
 
+  # Needs the "Allure Report" extension installed in the Azure DevOps organization (Marketplace).
+  # Adds an "Allure Report" tab to the pipeline run.
+  - task: PublishAllureReport@1
+    displayName: Publish Allure report to run tab
+    condition: succeededOrFailed()
+    inputs:
+      allureVersion: '2.29.0'
+      testResultsDir: 'target/allure-results'
+      reportName: 'Restful Booker API Automation'
+
   - task: PublishTestResults@2
     displayName: Publish test results
     condition: succeededOrFailed()
