@@ -1,0 +1,79 @@
+trigger:
+  branches:
+    include:
+      - main
+      - master
+
+pr:
+  branches:
+    include:
+      - main
+      - master
+
+pool:
+  vmImage: ubuntu-latest
+
+parameters:
+  - name: tags
+    displayName: Cucumber tag filter
+    type: string
+    default: 'not @ignore'
+
+variables:
+  MAVEN_CACHE_FOLDER: $(Pipeline.Workspace)/.m2/repository
+  MAVEN_OPTS: '-Dmaven.repo.local=$(MAVEN_CACHE_FOLDER)'
+
+steps:
+  - task: JavaToolInstaller@0
+    displayName: Use JDK 17
+    inputs:
+      versionSpec: '17'
+      jdkArchitectureOption: x64
+      jdkSourceOption: PreInstalled
+
+  - task: Cache@2
+    displayName: Cache Maven repository
+    inputs:
+      key: 'maven | "$(Agent.OS)" | pom.xml'
+      restoreKeys: |
+        maven | "$(Agent.OS)"
+      path: $(MAVEN_CACHE_FOLDER)
+
+  # Runs the tests and the cucumber-reporting step; scenario failures fail the build at the end.
+  - script: mvn -B verify -Dcucumber.filter.tags="${{ parameters.tags }}"
+    displayName: Run tests
+
+  # Generate the Allure report even when tests failed
+  - script: mvn -B allure:report
+    displayName: Generate Allure report
+    condition: succeededOrFailed()
+
+  - task: PublishTestResults@2
+    displayName: Publish test results
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: JUnit
+      testResultsFiles: 'target/cucumber-reports/*.xml'
+      mergeTestResults: true
+      testRunTitle: Restful Booker API Automation
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish Allure report
+    condition: succeededOrFailed()
+    inputs:
+      targetPath: target/site/allure-maven-plugin
+      artifact: allure-report
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish Allure raw results
+    condition: succeededOrFailed()
+    inputs:
+      targetPath: target/allure-results
+      artifact: allure-results
+
+  - task: PublishPipelineArtifact@1
+    displayName: Publish Cucumber HTML report
+    condition: succeededOrFailed()
+    inputs:
+      targetPath: target/cucumber-html-reports
+      artifact: cucumber-html-report
